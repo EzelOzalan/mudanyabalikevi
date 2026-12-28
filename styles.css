@@ -959,6 +959,7 @@ textarea {
 
 .form-group {
   margin-bottom: 22px;
+  min-width: 0;
 }
 
 .form-row {
@@ -978,9 +979,10 @@ textarea {
 
 .label-with-pills {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   margin-bottom: 8px;
 }
 
@@ -1018,6 +1020,8 @@ textarea {
 
 .form-input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1257,6 +1261,16 @@ textarea {
 }
 
 /* Yarının Tezgâhı Kartı (Yarına Rezervasyonda Görünür) */
+.tomorrow-menu-card[hidden],
+.mobile-tomorrow-slot[hidden] {
+  display: none;
+}
+
+.mobile-tomorrow-slot {
+  grid-column: 1 / -1;
+  margin-bottom: 22px;
+}
+
 .tomorrow-menu-card {
   background: #fffaf3;
   border: 1.5px solid #e7c9a6;
@@ -1763,6 +1777,10 @@ textarea {
     grid-template-columns: 1fr;
   }
 
+  .form-row--date-guests {
+    grid-auto-flow: dense;
+  }
+
   .contact-grid,
   .contact-top {
     grid-template-columns: 1fr;
@@ -1843,5 +1861,23 @@ textarea {
   .res-form,
   .contact-card {
     padding: 24px 20px;
+  }
+
+  .mobile-tomorrow-slot {
+    margin-top: -10px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-tomorrow-slot .tomorrow-menu-card {
+    padding: 18px 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .mobile-tomorrow-slot .tomorrow-menu-card__title {
+    font-size: 21px;
+  }
+
+  .mobile-tomorrow-slot .tomorrow-menu-list li {
+    font-size: 15px;
   }
 }

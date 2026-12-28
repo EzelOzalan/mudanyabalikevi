@@ -705,7 +705,7 @@
             </div>
 
             <!-- 2. Tarih ve Kişi Sayısı -->
-            <div class="form-row">
+            <div class="form-row form-row--date-guests">
               <div class="form-group">
                 <div class="label-with-pills">
                   <label class="form-label" for="resDate">2. Tarih</label>
@@ -717,6 +717,9 @@
                 <input type="date" id="resDate" name="date" class="form-input" required />
                 <span class="form-error" id="dateError"></span>
               </div>
+
+              <!-- Mobilde Yarının Tezgâhı tarih seçiminin hemen altında gösterilir -->
+              <div class="mobile-tomorrow-slot" id="mobileTomorrowSlot" hidden></div>
 
               <div class="form-group">
                 <label class="form-label" for="resGuests">3. Kişi Sayısı</label>

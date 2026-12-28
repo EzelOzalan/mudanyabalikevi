@@ -43,9 +43,9 @@
 
   // Belirli bir tarih için 0, 1 veya 2 indeksli menüyü belirler (her gün otomatik değişir)
   const getMenuIndexForDate = (dateObj) => {
-    const startOfYear = new Date(dateObj.getFullYear(), 0, 0);
-    const diff = dateObj - startOfYear;
-    const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const utcCurrent = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    const utcStartOfYear = Date.UTC(dateObj.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((utcCurrent - utcStartOfYear) / (1000 * 60 * 60 * 24));
     return Math.abs(dayOfYear) % Math.max(menuGroups.length, 1);
   };
 
@@ -166,6 +166,10 @@
   const tomorrowMenuTitle = document.getElementById('tomorrowMenuTitle');
   const tomorrowMenuDate = document.getElementById('tomorrowMenuDate');
   const tomorrowMenuList = document.getElementById('tomorrowMenuList');
+  const mobileTomorrowSlot = document.getElementById('mobileTomorrowSlot');
+  const liveSummaryCard = document.getElementById('liveSummaryCard');
+  const resSidebar = document.querySelector('.res-sidebar');
+  const mobileReservationQuery = window.matchMedia('(max-width: 980px)');
   const guestsInput = document.getElementById('resGuests');
   const guestMinus = document.getElementById('guestMinus');
   const guestPlus = document.getElementById('guestPlus');
@@ -229,6 +233,33 @@
     dateInput.value = formatISODate(defaultDate);
   }
 
+  // Mobilde ve tablette (<= 980px) Yarının Tezgâhı kartını tarih seçiminin hemen altına taşır
+  const syncTomorrowCardPlacement = () => {
+    if (!tomorrowMenuCard || !mobileTomorrowSlot || !resSidebar) return;
+
+    if (mobileReservationQuery.matches) {
+      if (tomorrowMenuCard.parentElement !== mobileTomorrowSlot) {
+        mobileTomorrowSlot.appendChild(tomorrowMenuCard);
+      }
+      mobileTomorrowSlot.hidden = tomorrowMenuCard.hidden;
+    } else {
+      if (tomorrowMenuCard.parentElement !== resSidebar) {
+        if (liveSummaryCard && liveSummaryCard.parentElement === resSidebar) {
+          liveSummaryCard.insertAdjacentElement('afterend', tomorrowMenuCard);
+        } else {
+          resSidebar.prepend(tomorrowMenuCard);
+        }
+      }
+      mobileTomorrowSlot.hidden = true;
+    }
+  };
+
+  if (typeof mobileReservationQuery.addEventListener === 'function') {
+    mobileReservationQuery.addEventListener('change', syncTomorrowCardPlacement);
+  } else if (typeof mobileReservationQuery.addListener === 'function') {
+    mobileReservationQuery.addListener(syncTomorrowCardPlacement);
+  }
+
   const updateTomorrowMenuVisibility = () => {
     if (!dateInput) return;
     const selected = dateInput.value;
@@ -287,6 +318,8 @@
     } else {
       tomorrowMenuCard.hidden = true;
     }
+
+    syncTomorrowCardPlacement();
   };
 
   if (pickTodayBtn && dateInput) {
@@ -331,7 +364,9 @@
   });
 
   if (dateInput) {
+    dateInput.addEventListener('input', updateSummary);
     dateInput.addEventListener('change', updateSummary);
+    dateInput.addEventListener('blur', updateSummary);
   }
 
   if (guestMinus && guestPlus && guestsInput) {
